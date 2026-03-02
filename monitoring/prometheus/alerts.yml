@@ -1,0 +1,20 @@
+groups:
+  - name: service_alerts
+    rules:
+      - alert: ServiceDown
+        expr: webapi_up == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "WebAPI is DOWN"
+          description: "WebAPI service has been down for more than 10 seconds."
+
+      - alert: HighRequestRate
+        expr: webapi_requests_total > 1000
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High request rate on WebAPI"
+          description: "WebAPI has received more than 1000 requests."

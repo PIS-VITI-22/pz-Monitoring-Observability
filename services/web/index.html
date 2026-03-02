@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoring Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0f1117; color: #e0e0e0; padding: 2rem; }
+    h1 { color: #00d4aa; margin-bottom: 2rem; font-size: 1.8rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .card { background: #1a1d26; border-radius: 12px; padding: 1.5rem; border: 1px solid #2a2d3a; }
+    .card h3 { color: #888; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 0.5rem; }
+    .status { display: flex; align-items: center; gap: 0.5rem; font-size: 1.2rem; font-weight: bold; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .online { background: #00d4aa; box-shadow: 0 0 8px #00d4aa; }
+    .offline { background: #ff4757; box-shadow: 0 0 8px #ff4757; }
+    .value { font-size: 2rem; font-weight: bold; color: #00d4aa; }
+    .links { margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+    .links a { color: #00d4aa; text-decoration: none; background: #1a1d26; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #00d4aa; }
+    .links a:hover { background: #00d4aa; color: #0f1117; }
+  </style>
+</head>
+<body>
+  <h1>🔍 Monitoring & Observability Dashboard</h1>
+  <div class="grid">
+    <div class="card">
+      <h3>WebAPI Status</h3>
+      <div class="status" id="api-status">
+        <div class="dot offline" id="api-dot"></div>
+        <span id="api-text">Перевірка...</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Uptime</h3>
+      <div class="value" id="uptime">—</div>
+    </div>
+    <div class="card">
+      <h3>Остання перевірка</h3>
+      <div class="value" style="font-size:1rem" id="last-check">—</div>
+    </div>
+  </div>
+  <div class="links">
+    <a href="http://localhost:9090" target="_blank">📊 Prometheus</a>
+    <a href="http://localhost:3000" target="_blank">📈 Grafana</a>
+    <a href="http://localhost:3001/health" target="_blank">❤️ Health</a>
+    <a href="http://localhost:3001/metrics" target="_blank">📋 Metrics</a>
+  </div>
+  <script>
+    async function checkAPI() {
+      try {
+        const res = await fetch("http://localhost:3001/health");
+        const data = await res.json();
+        document.getElementById("api-dot").className = "dot online";
+        document.getElementById("api-text").textContent = "Online";
+        const sec = Math.floor(data.uptime / 1000);
+        document.getElementById("uptime").textContent = `${Math.floor(sec/60)}хв ${sec%60}с`;
+        document.getElementById("last-check").textContent = new Date().toLocaleTimeString("uk");
+      } catch {
+        document.getElementById("api-dot").className = "dot offline";
+        document.getElementById("api-text").textContent = "Offline";
+      }
+    }
+    checkAPI();
+    setInterval(checkAPI, 5000);
+  </script>
+</body>
+</html>
