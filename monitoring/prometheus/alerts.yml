@@ -1,0 +1,11 @@
+groups:
+  - name: service_alerts
+    rules:
+      - alert: ServiceDown
+        expr: nginx_up == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Сервіс недоступний"
+          description: "{{ $labels.job }} не відповідає більше 15 секунд"

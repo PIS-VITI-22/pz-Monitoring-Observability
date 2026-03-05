@@ -1,180 +1,196 @@
-# Practical lesson pz-Monitoring-Observability
-> Практична реалізація моніторингу та спостережуваності (Monitoring & Observability)
+# pz-Monitoring-Observability
 
-## 📌 Опис практичного заняття
+Лабораторна робота з дисципліни "Програмна інженерія систем".  
+Тема: Практична реалізація моніторингу та спостережуваності.  
+Варіант: **Zabbix Monitoring**
 
-У цьому занятті здобувачі отримують практичні навички розгортання контейнеризованих сервісів, налаштування моніторингу та спостережуваності в інформаційних системах.
+---
 
-Мета роботи — побудувати базову інфраструктуру **Monitoring & Observability**, яка включає:
-- контейнеризовані сервіси
-- збір метрик
-- моніторинг стану системи
-- алертинг
-- візуалізацію показників
+## Опис
 
-## 🎯 Мета заняття
+Проєкт реалізує базову інфраструктуру Monitoring & Observability.  
+Розгорнуто декілька сервісів у Docker-контейнерах з повноцінним
+моніторингом через Zabbix, алертингом та візуалізацією стану системи
+на HTML/CSS/JS дашборді.
 
-1. Розгорнути декілька сервісів у Docker-контейнерах:
-  - Web (Frontend)
-  - WebAPI (Backend)
-  - MQTT Broker
-2. Налаштувати систему моніторингу:
-  - або Zabbix
-  - або Prometheus + Grafana
-3. Реалізувати механізм алертингу при зупинці сервісу.
-4. Побудувати дашборд для візуалізації стану системи.
+---
 
-## 🛠 What need to do:
+## Архітектура
+```
+┌─────────────────────────────────────────────────────┐
+│                  Docker Network                     │
+│                                                     │
+│  ┌──────────┐    ┌──────────┐    ┌──────────────┐  │
+│  │   web    │    │   web2   │    │     mqtt     │  │
+│  │  :8080   │    │  :8082   │    │    :1884     │  │
+│  │  Nginx   │    │  Nginx   │    │  Mosquitto   │  │
+│  └────┬─────┘    └──────────┘    └──────────────┘  │
+│       │ proxy                                       │
+│  ┌────▼──────────────────────────────────────────┐  │
+│  │              Zabbix Stack                     │  │
+│  │  zabbix-server ◄── zabbix-agent               │  │
+│  │  zabbix-web :8081                             │  │
+│  │  zabbix-db (MySQL)                            │  │
+│  └───────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────┘
+```
 
-### 1.1 Створити структуру проєкту
+---
 
+## Сервіси
+
+| Сервіс | Технологія | Порт | Призначення |
+|--------|-----------|------|------------|
+| web | Nginx | 8080 | Головний веб-сервіс + дашборд моніторингу |
+| web2 | Nginx | 8082 | Дзеркальний веб-сервіс |
+| mqtt | Mosquitto 2.0 | 1884 | MQTT брокер повідомлень |
+| zabbix-server | Zabbix 6.4 | 10051 | Центральний сервер моніторингу |
+| zabbix-web | Nginx + PHP | 8081 | Веб-інтерфейс Zabbix |
+| zabbix-agent | Zabbix Agent | 10050 | Збір метрик з хоста |
+| zabbix-db | MySQL 8.0 | internal | База даних Zabbix |
+
+---
+
+## Структура проєкту
 ```
 pz-Monitoring-Observability/
-│
 ├── services/
 │   ├── web/
-│   ├── webapi/
-│   ├── mqtt/
-│
+│   │   ├── Dockerfile
+│   │   ├── nginx.conf
+│   │   ├── index.html
+│   │   ├── style.css
+│   │   └── app.js
+│   ├── web2/
+│   │   ├── Dockerfile
+│   │   ├── nginx.conf
+│   │   └── index.html
+│   └── mqtt/
+│       └── mosquitto.conf
 ├── monitoring/
-│   ├── prometheus/
-│   ├── grafana/
-│
+│   └── zabbix/
+│       └── zabbix_agentd.conf
 ├── docker-compose.yaml
 └── README.md
 ```
 
-### 1.2 Реалізувати сервіси
+---
 
-### ✅ Web
-- Простий веб-сервер (Node.js або Nginx)
-- Виконує запит до WebAPI
-- Відображає статус сервісу
+## Запуск
 
-### ✅ WebAPI
-- REST API з endpoint:
-  - `/health` — повертає статус сервісу
-  - `/metrics` — повертає метрики для Prometheus
-- Логування запитів
+### Передумови
+- Docker Desktop (Windows/Mac) або Docker Engine (Linux)
+- Docker Compose v2
 
-### ✅ MQTT Broker
-- Розгорнути брокер (наприклад Mosquitto)
-- WebAPI або окремий сервіс має публікувати повідомлення:
-  - `service/web/status`
-  - `service/webapi/status`
-  - `alerts/service-status`
+### Команди
+```bash
+# Запустити всі сервіси
+docker compose up -d --build
 
-## 2️⃣ Налаштування моніторингу
+# Перевірити стан
+docker compose ps
 
-### Варіант A — Zabbix
+# Зупинити всі сервіси
+docker compose down
 
-- Розгорнути сервер Zabbix
-- Встановити агент
-- Додати хост
-- Налаштувати тригер на зупинку контейнера
-
-
-### Варіант B — Prometheus + Grafana
-
-### Prometheus:
-- Додати scrape config для:
-  - WebAPI
-  - Docker (через node-exporter або cAdvisor)
-- Створити правила алертингу
-
-### Grafana:
-- Підключити Prometheus як Data Source
-- Побудувати дашборд з панелями:
-  - CPU usage
-  - RAM usage
-  - Container status
-  - HTTP request rate
-  - MQTT availability
+# Зупинити і видалити всі дані
+docker compose down -v
+```
 
 ---
 
-## 3️⃣ Реалізація алертингу
+## Доступ до сервісів
 
-Необхідно реалізувати механізм сповіщення:
+| Сервіс | URL | Логін / Пароль |
+|--------|-----|----------------|
+| Дашборд моніторингу | http://localhost:8080 | — |
+| Web 2 | http://localhost:8082 | — |
+| Health check (web) | http://localhost:8080/health | — |
+| Health check (web2) | http://localhost:8082/health | — |
+| Zabbix UI | http://localhost:8081 | Admin / zabbix |
+
+---
+
+## Налаштування Zabbix
+
+### 1. Додати хост
+- Відкрити http://localhost:8081 → Admin / zabbix
+- Data collection → Hosts → Create host
+- Host name: `docker-host`
+- Host groups: `Linux servers`
+- Interfaces → Add → Agent → DNS: `zabbix-agent`, Port: `10050`
+
+### 2. Додати Items
+- Data collection → Hosts → docker-host → Items → Create item
+
+| Name | Key |
+|------|-----|
+| Web is available | `net.tcp.service[http,web,80]` |
+| Web2 is available | `net.tcp.service[http,web2,80]` |
+| MQTT is available | `net.tcp.service[tcp,mqtt,1883]` |
+
+### 3. Додати тригер
+- Data collection → Hosts → docker-host → Triggers → Create trigger
+- Name: `Web2 container is DOWN`
+- Expression: `last(/docker-host/net.tcp.service[http,web2,80])=0`
+- Severity: `High`
+
+---
+
+## Алертинг
 
 При зупинці будь-якого контейнера:
-- Генерується alert
-- Відправляється повідомлення:
-  - Email / Telegram / Slack
-  - або у MQTT topic `alerts/service-status`
 
+1. Дашборд на http://localhost:8080 показує червону картку сервісу
+2. Zabbix фіксує проблему в Monitoring → Problems
+3. Генерується alert із зазначенням часу та severity
 
-## 4️⃣ Перевірка відмовостійкості
+### Тест алертингу
+```bash
+# Зупинити сервіс
+docker stop web2
 
-1. Запустити всі сервіси через docker-compose:
-   ```
-   docker compose up -d
-   ```
+# Переглянути проблеми в Zabbix
+# Monitoring → Problems → з'являється "Web2 container is DOWN"
 
-2. Перевірити:
-  - Метрики збираються
-  - Дані відображаються в Grafana
-  - MQTT публікує статус
+# Відновити сервіс
+docker start web2
 
-3. Зупинити контейнер:
-   ```
-   docker stop webapi
-   ```
+# Проблема автоматично зникає
+```
 
-4. Перевірити:
-  - Чи з’явився alert?
-  - Чи зафіксована подія на дашборді?
-  - Чи надійшло повідомлення?
+---
 
-## ✅ Acceptance criteria
+## MQTT
 
-Робота вважається виконаною, якщо:
+Брокер Mosquitto приймає та публікує повідомлення про стан сервісів.
+```bash
+# Підписатись на всі топіки
+docker exec -it mqtt mosquitto_sub -t "service/#" -v
 
-- Усі сервіси розгорнуті через docker-compose
-- Моніторинг збирає метрики
-- Побудовано мінімум 1 повноцінний дашборд
-- Налаштовано хоча б 1 alert
-- При зупинці контейнера генерується повідомлення
-- README містить:
-  - Інструкцію запуску
-  - Опис архітектури
-  - Скріншоти
-  - Опис реалізованого алертингу
-- Опис архітектури
-- Скріншоти дашборду
+# Опублікувати статус
+docker exec -it mqtt mosquitto_pub -t "service/web/status" -m "online"
+docker exec -it mqtt mosquitto_pub -t "service/web2/status" -m "online"
+docker exec -it mqtt mosquitto_pub -t "alerts/service-status" -m "web2 is DOWN"
+```
 
-## 📎 Очікуваний результат
+### Топіки
 
-Здобувач повинен продемонструвати:
-- Розуміння різниці між Monitoring та Observability
-- Вміння працювати з контейнерами
-- Вміння налаштовувати метрики та алертинг
-- Вміння будувати інформативні дашборди
+| Топік | Призначення |
+|-------|------------|
+| `service/web/status` | Статус головного веб-сервісу |
+| `service/web2/status` | Статус дзеркального веб-сервісу |
+| `alerts/service-status` | Алерти про падіння сервісів |
 
-Перевірити:
-- Чи з'явився alert?
-- Чи зафіксована подія на дашборді?
-- Чи надійшло повідомлення?
+---
 
+## Перевірка відмовостійкості
 
-## Самостійна робота
+1. Запустити всі сервіси: `docker compose up -d`
+2. Переконатись що дашборд показує всі сервіси Online
+3. Зупинити контейнер: `docker stop web2`
+4. Перевірити що картка Web 2 стала червоною на дашборді
+5. Перевірити що в Zabbix з'явився alert
+6. Відновити контейнер: `docker start web2`
+7. Переконатись що все повернулось в норму
 
-1. Додати логування (наприклад Loki + Grafana).
-2. Реалізувати Healthcheck у docker-compose.
-3. Побудувати окремий дашборд:
-- SLA сервісу
-- Availability (%)
-- Error rate
-4. Реалізувати централізований збір логів.
-5. Налаштувати restart policy.
-6. Реалізувати моніторинг MQTT topic.
-
-
-## Useful links
-
-[Comparing Grafana Loki and Elastic stack](https://medium.com/@artemgontar16/the-grafana-loki-and-elastic-stack-are-both-powerful-tools-used-for-log-management-and-analysis-2a017b4212aa)
-[Grafana Loki vs. ELK Stack: The Modern Logging Showdown](https://medium.com/@mdportnov/grafana-loki-vs-elk-stack-the-modern-logging-showdown-a85a4c3e0f34)
-[Спостережуваність vs Моніторинг: що насправді важливо](https://careers.epam.ua/blog/observability-vs-monitoring-what-really-matters-for-system-reliability)
-[Prometheus vs Grafana: Top Differences](https://www.geeksforgeeks.org/devops/prometheus-vs-grafana/)
-[Observability and Monitoring in DevOps: A Comprehensive Guide](https://medium.com/@shuubham.pawar.368/observability-and-monitoring-in-devops-a-comprehensive-guide-d8ca302a918b)
-[Site Reliability Engineering (SRE) explained](https://blog.invgate.com/site-reliability-engineering)

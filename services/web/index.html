@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoring Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <span style="font-size:1.8em"></span>
+  <div>
+    <h1>Monitoring &amp; Observability Dashboard</h1>
+    <div class="subtitle">pz-Monitoring-Observability · Prometheus + Grafana</div>
+  </div>
+</header>
+
+<main>
+
+  <div class="section-title">Стан сервісів</div>
+  <div class="cards" id="cards"></div>
+
+  <div class="section-title">Метрики</div>
+  <table class="metrics-table">
+    <thead>
+      <tr>
+        <th>Показник</th>
+        <th>Значення</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Uptime дашборду</td>
+        <td class="val" id="m-uptime">0 сек</td>
+      </tr>
+      <tr>
+        <td>Всього HTTP запитів</td>
+        <td class="val" id="m-requests">0</td>
+      </tr>
+      <tr>
+        <td>Час останньої перевірки</td>
+        <td class="val" id="m-time">—</td>
+      </tr>
+      <tr>
+        <td>Загальна доступність</td>
+        <td class="val" id="m-avail">—</td>
+      </tr>
+      <tr>
+        <td>Інтервал перевірки</td>
+        <td class="val">5 сек</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-title">📋 Лог подій</div>
+  <div class="log-box" id="log-box"></div>
+
+</main>
+
+<footer>
+  pz-Monitoring-Observability · Prometheus + Grafana · Docker
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
