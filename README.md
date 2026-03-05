@@ -1,38 +1,40 @@
 # pz-Monitoring-Observability
 
-Лабораторна робота з дисципліни "Програмна інженерія систем".  
-Тема: Практична реалізація моніторингу та спостережуваності.  
-Варіант: **Zabbix Monitoring**
+Лабораторна робота з дисципліни "Програмна інженерія систем".
+Тема: Практична реалізація моніторингу та спостережуваності.
+Варіант: **Prometheus + Grafana**
 
 ---
 
 ## Опис
 
-Проєкт реалізує базову інфраструктуру Monitoring & Observability.  
+Проєкт реалізує базову інфраструктуру Monitoring & Observability.
 Розгорнуто декілька сервісів у Docker-контейнерах з повноцінним
-моніторингом через Zabbix, алертингом та візуалізацією стану системи
-на HTML/CSS/JS дашборді.
+моніторингом через Prometheus + Grafana, алертингом та візуалізацією
+стану системи на HTML/CSS/JS дашборді.
 
 ---
 
 ## Архітектура
+
 ```
-┌─────────────────────────────────────────────────────┐
-│                  Docker Network                     │
-│                                                     │
-│  ┌──────────┐    ┌──────────┐    ┌──────────────┐  │
-│  │   web    │    │   web2   │    │     mqtt     │  │
-│  │  :8080   │    │  :8082   │    │    :1884     │  │
-│  │  Nginx   │    │  Nginx   │    │  Mosquitto   │  │
-│  └────┬─────┘    └──────────┘    └──────────────┘  │
-│       │ proxy                                       │
-│  ┌────▼──────────────────────────────────────────┐  │
-│  │              Zabbix Stack                     │  │
-│  │  zabbix-server ◄── zabbix-agent               │  │
-│  │  zabbix-web :8081                             │  │
-│  │  zabbix-db (MySQL)                            │  │
-│  └───────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│                      Docker Network                          │
+│                                                              │
+│  ┌──────────┐    ┌──────────┐    ┌──────────────────────┐   │
+│  │   web    │    │   web2   │    │         mqtt         │   │
+│  │  :3000   │    │  :3001   │    │        :1884         │   │
+│  │  Nginx   │    │  Nginx   │    │      Mosquitto       │   │
+│  └────┬─────┘    └────┬─────┘    └──────────────────────┘   │
+│       │               │                                      │
+│  ┌────▼───────────────▼──────────────────────────────────┐  │
+│  │              Monitoring Stack                         │  │
+│  │                                                       │  │
+│  │  nginx-exporter-web ──┐                               │  │
+│  │  nginx-exporter-web2 ─┼──► Prometheus :9090           │  │
+│  │                       └──► Grafana    :3002           │  │
+│  └───────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -41,17 +43,18 @@
 
 | Сервіс | Технологія | Порт | Призначення |
 |--------|-----------|------|------------|
-| web | Nginx | 8080 | Головний веб-сервіс + дашборд моніторингу |
-| web2 | Nginx | 8082 | Дзеркальний веб-сервіс |
+| web | Nginx | 3000 | Головний веб-сервіс + дашборд моніторингу |
+| web2 | Nginx | 3001 | Дзеркальний веб-сервіс |
 | mqtt | Mosquitto 2.0 | 1884 | MQTT брокер повідомлень |
-| zabbix-server | Zabbix 6.4 | 10051 | Центральний сервер моніторингу |
-| zabbix-web | Nginx + PHP | 8081 | Веб-інтерфейс Zabbix |
-| zabbix-agent | Zabbix Agent | 10050 | Збір метрик з хоста |
-| zabbix-db | MySQL 8.0 | internal | База даних Zabbix |
+| nginx-exporter-web | nginx-prometheus-exporter | internal | Збір метрик web |
+| nginx-exporter-web2 | nginx-prometheus-exporter | internal | Збір метрик web2 |
+| prometheus | Prometheus | 9090 | Збір та зберігання метрик |
+| grafana | Grafana | 3002 | Візуалізація метрик |
 
 ---
 
 ## Структура проєкту
+
 ```
 pz-Monitoring-Observability/
 ├── services/
@@ -68,8 +71,13 @@ pz-Monitoring-Observability/
 │   └── mqtt/
 │       └── mosquitto.conf
 ├── monitoring/
-│   └── zabbix/
-│       └── zabbix_agentd.conf
+│   ├── prometheus/
+│   │   ├── prometheus.yml
+│   │   └── alerts.yml
+│   └── grafana/
+│       └── provisioning/
+│           └── datasources/
+│               └── prometheus.yml
 ├── docker-compose.yaml
 └── README.md
 ```
@@ -83,6 +91,7 @@ pz-Monitoring-Observability/
 - Docker Compose v2
 
 ### Команди
+
 ```bash
 # Запустити всі сервіси
 docker compose up -d --build
@@ -103,67 +112,54 @@ docker compose down -v
 
 | Сервіс | URL | Логін / Пароль |
 |--------|-----|----------------|
-| Дашборд моніторингу | http://localhost:8080 | — |
-| Web 2 | http://localhost:8082 | — |
-| Health check (web) | http://localhost:8080/health | — |
-| Health check (web2) | http://localhost:8082/health | — |
-| Zabbix UI | http://localhost:8081 | Admin / zabbix |
+| Дашборд моніторингу | http://localhost:3000 | — |
+| Web 2 | http://localhost:3001 | — |
+| Prometheus | http://localhost:9090 | — |
+| Grafana | http://localhost:3002 | admin / admin |
 
 ---
 
-## Налаштування Zabbix
+## Моніторинг
 
-### 1. Додати хост
-- Відкрити http://localhost:8081 → Admin / zabbix
-- Data collection → Hosts → Create host
-- Host name: `docker-host`
-- Host groups: `Linux servers`
-- Interfaces → Add → Agent → DNS: `zabbix-agent`, Port: `10050`
+### Prometheus
 
-### 2. Додати Items
-- Data collection → Hosts → docker-host → Items → Create item
+Prometheus збирає метрики з nginx-exporter кожні 15 секунд.
 
-| Name | Key |
-|------|-----|
-| Web is available | `net.tcp.service[http,web,80]` |
-| Web2 is available | `net.tcp.service[http,web2,80]` |
-| MQTT is available | `net.tcp.service[tcp,mqtt,1883]` |
+Scrape targets (`monitoring/prometheus/prometheus.yml`):
+- `nginx-exporter-web:9113` — метрики web сервісу
+- `nginx-exporter-web2:9113` — метрики web2 сервісу
 
-### 3. Додати тригер
-- Data collection → Hosts → docker-host → Triggers → Create trigger
-- Name: `Web2 container is DOWN`
-- Expression: `last(/docker-host/net.tcp.service[http,web2,80])=0`
-- Severity: `High`
+Перевірити targets: http://localhost:9090/targets
 
----
+### Grafana
 
-## Алертинг
+Grafana підключена до Prometheus автоматично через provisioning.
 
-При зупинці будь-якого контейнера:
+Дашборди:
+- **Service Status** — статус nginx_up (1 = online, 0 = offline)
+- **Active Connections** — активні з'єднання по обох сервісах
+- **Total Requests** — кількість запитів за хвилину
 
-1. Дашборд на http://localhost:8080 показує червону картку сервісу
-2. Zabbix фіксує проблему в Monitoring → Problems
-3. Генерується alert із зазначенням часу та severity
+### Алертинг
 
-### Тест алертингу
-```bash
-# Зупинити сервіс
-docker stop web2
+Правило алерту (`monitoring/prometheus/alerts.yml`):
 
-# Переглянути проблеми в Zabbix
-# Monitoring → Problems → з'являється "Web2 container is DOWN"
-
-# Відновити сервіс
-docker start web2
-
-# Проблема автоматично зникає
+```yaml
+alert: ServiceDown
+expr: nginx_up == 0
+for: 15s
+severity: critical
 ```
+
+При зупинці будь-якого сервісу:
+1. Prometheus фіксує `nginx_up = 0`
+2. Через 15 секунд alert переходить у стан `FIRING`
+3. Дашборд на http://localhost:3000 показує червону картку сервісу
 
 ---
 
 ## MQTT
 
-Брокер Mosquitto приймає та публікує повідомлення про стан сервісів.
 ```bash
 # Підписатись на всі топіки
 docker exec -it mqtt mosquitto_sub -t "service/#" -v
@@ -173,8 +169,6 @@ docker exec -it mqtt mosquitto_pub -t "service/web/status" -m "online"
 docker exec -it mqtt mosquitto_pub -t "service/web2/status" -m "online"
 docker exec -it mqtt mosquitto_pub -t "alerts/service-status" -m "web2 is DOWN"
 ```
-
-### Топіки
 
 | Топік | Призначення |
 |-------|------------|
@@ -186,11 +180,28 @@ docker exec -it mqtt mosquitto_pub -t "alerts/service-status" -m "web2 is DOWN"
 
 ## Перевірка відмовостійкості
 
-1. Запустити всі сервіси: `docker compose up -d`
-2. Переконатись що дашборд показує всі сервіси Online
-3. Зупинити контейнер: `docker stop web2`
-4. Перевірити що картка Web 2 стала червоною на дашборді
-5. Перевірити що в Zabbix з'явився alert
-6. Відновити контейнер: `docker start web2`
-7. Переконатись що все повернулось в норму
+```bash
+# 1. Запустити всі сервіси
+docker compose up -d
 
+# 2. Зупинити контейнер
+docker stop web2
+
+# 3. Перевірити alert в Prometheus
+# http://localhost:9090/alerts → ServiceDown → FIRING
+
+# 4. Перевірити дашборд
+# http://localhost:3000 → Web 2 картка червона
+
+# 5. Відновити контейнер
+docker start web2
+```
+
+---
+
+## Висновок
+
+У результаті виконання лабораторної роботи розгорнуто повноцінну
+інфраструктуру моніторингу та спостережуваності на основі
+Prometheus + Grafana. Реалізовано збір метрик, алертинг при зупинці
+сервісів та візуалізацію стану системи в реальному часі.
