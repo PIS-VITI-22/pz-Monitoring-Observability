@@ -1,0 +1,41 @@
+{
+  "title": "Services Monitoring",
+  "uid": "services-monitoring",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "WebAPI Status",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "webapi_up", "datasource": "Prometheus" }],
+      "options": {
+        "colorMode": "background",
+        "thresholds": { "steps": [{ "value": 0, "color": "red" }, { "value": 1, "color": "green" }] }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Total Requests",
+      "type": "stat",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "webapi_requests_total", "datasource": "Prometheus" }]
+    },
+    {
+      "id": 3,
+      "title": "WebAPI Uptime (seconds)",
+      "type": "stat",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "webapi_uptime_seconds", "datasource": "Prometheus" }]
+    },
+    {
+      "id": 4,
+      "title": "Request Rate",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 4, "w": 24, "h": 8 },
+      "targets": [{ "expr": "rate(webapi_requests_total[1m])", "legendFormat": "req/s", "datasource": "Prometheus" }]
+    }
+  ]
+}

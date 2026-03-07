@@ -1,0 +1,8 @@
+{
+  "name": "webapi",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "mqtt": "^5.3.4"
+  }
+}
