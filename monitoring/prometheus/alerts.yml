@@ -2,7 +2,7 @@ groups:
   - name: service_alerts
     rules:
       - alert: ServiceDown
-        expr: webapi_up == 0
+        expr: up{job="webapi"} == 0
         for: 10s
         labels:
           severity: critical

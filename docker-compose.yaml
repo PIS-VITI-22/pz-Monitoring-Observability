@@ -64,6 +64,24 @@ services:
       - "--storage.tsdb.retention.time=7d"
     restart: unless-stopped
 
+  # ── Alertmanager ─────────────────────────────────────────
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: alertmanager
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+    restart: unless-stopped
+
+  # ── Telegram Bot ─────────────────────────────────────────
+  telegram-bot:
+    build: ./services/telegram-bot
+    container_name: telegram-bot
+    restart: unless-stopped
+
   # ── Grafana ──────────────────────────────────────────────
   grafana:
     image: grafana/grafana:latest
