@@ -1,180 +1,207 @@
-# Practical lesson pz-Monitoring-Observability
-> Практична реалізація моніторингу та спостережуваності (Monitoring & Observability)
+# pz-Monitoring-Observability
 
-## 📌 Опис практичного заняття
+Лабораторна робота з дисципліни "Програмна інженерія систем".
+Тема: Практична реалізація моніторингу та спостережуваності.
+Варіант: **Prometheus + Grafana**
 
-У цьому занятті здобувачі отримують практичні навички розгортання контейнеризованих сервісів, налаштування моніторингу та спостережуваності в інформаційних системах.
+---
 
-Мета роботи — побудувати базову інфраструктуру **Monitoring & Observability**, яка включає:
-- контейнеризовані сервіси
-- збір метрик
-- моніторинг стану системи
-- алертинг
-- візуалізацію показників
+## Опис
 
-## 🎯 Мета заняття
+Проєкт реалізує базову інфраструктуру Monitoring & Observability.
+Розгорнуто декілька сервісів у Docker-контейнерах з повноцінним
+моніторингом через Prometheus + Grafana, алертингом та візуалізацією
+стану системи на HTML/CSS/JS дашборді.
 
-1. Розгорнути декілька сервісів у Docker-контейнерах:
-  - Web (Frontend)
-  - WebAPI (Backend)
-  - MQTT Broker
-2. Налаштувати систему моніторингу:
-  - або Zabbix
-  - або Prometheus + Grafana
-3. Реалізувати механізм алертингу при зупинці сервісу.
-4. Побудувати дашборд для візуалізації стану системи.
+---
 
-## 🛠 What need to do:
+## Архітектура
 
-### 1.1 Створити структуру проєкту
+```
+┌──────────────────────────────────────────────────────────────┐
+│                      Docker Network                          │
+│                                                              │
+│  ┌──────────┐    ┌──────────┐    ┌──────────────────────┐   │
+│  │   web    │    │   web2   │    │         mqtt         │   │
+│  │  :3000   │    │  :3001   │    │        :1884         │   │
+│  │  Nginx   │    │  Nginx   │    │      Mosquitto       │   │
+│  └────┬─────┘    └────┬─────┘    └──────────────────────┘   │
+│       │               │                                      │
+│  ┌────▼───────────────▼──────────────────────────────────┐  │
+│  │              Monitoring Stack                         │  │
+│  │                                                       │  │
+│  │  nginx-exporter-web ──┐                               │  │
+│  │  nginx-exporter-web2 ─┼──► Prometheus :9090           │  │
+│  │                       └──► Grafana    :3002           │  │
+│  └───────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Сервіси
+
+| Сервіс | Технологія | Порт | Призначення |
+|--------|-----------|------|------------|
+| web | Nginx | 3000 | Головний веб-сервіс + дашборд моніторингу |
+| web2 | Nginx | 3001 | Дзеркальний веб-сервіс |
+| mqtt | Mosquitto 2.0 | 1884 | MQTT брокер повідомлень |
+| nginx-exporter-web | nginx-prometheus-exporter | internal | Збір метрик web |
+| nginx-exporter-web2 | nginx-prometheus-exporter | internal | Збір метрик web2 |
+| prometheus | Prometheus | 9090 | Збір та зберігання метрик |
+| grafana | Grafana | 3002 | Візуалізація метрик |
+
+---
+
+## Структура проєкту
 
 ```
 pz-Monitoring-Observability/
-│
 ├── services/
 │   ├── web/
-│   ├── webapi/
-│   ├── mqtt/
-│
+│   │   ├── Dockerfile
+│   │   ├── nginx.conf
+│   │   ├── index.html
+│   │   ├── style.css
+│   │   └── app.js
+│   ├── web2/
+│   │   ├── Dockerfile
+│   │   ├── nginx.conf
+│   │   └── index.html
+│   └── mqtt/
+│       └── mosquitto.conf
 ├── monitoring/
 │   ├── prometheus/
-│   ├── grafana/
-│
+│   │   ├── prometheus.yml
+│   │   └── alerts.yml
+│   └── grafana/
+│       └── provisioning/
+│           └── datasources/
+│               └── prometheus.yml
 ├── docker-compose.yaml
 └── README.md
 ```
 
-### 1.2 Реалізувати сервіси
+---
 
-### ✅ Web
-- Простий веб-сервер (Node.js або Nginx)
-- Виконує запит до WebAPI
-- Відображає статус сервісу
+## Запуск
 
-### ✅ WebAPI
-- REST API з endpoint:
-  - `/health` — повертає статус сервісу
-  - `/metrics` — повертає метрики для Prometheus
-- Логування запитів
+### Передумови
+- Docker Desktop (Windows/Mac) або Docker Engine (Linux)
+- Docker Compose v2
 
-### ✅ MQTT Broker
-- Розгорнути брокер (наприклад Mosquitto)
-- WebAPI або окремий сервіс має публікувати повідомлення:
-  - `service/web/status`
-  - `service/webapi/status`
-  - `alerts/service-status`
+### Команди
 
-## 2️⃣ Налаштування моніторингу
+```bash
+# Запустити всі сервіси
+docker compose up -d --build
 
-### Варіант A — Zabbix
+# Перевірити стан
+docker compose ps
 
-- Розгорнути сервер Zabbix
-- Встановити агент
-- Додати хост
-- Налаштувати тригер на зупинку контейнера
+# Зупинити всі сервіси
+docker compose down
 
-
-### Варіант B — Prometheus + Grafana
-
-### Prometheus:
-- Додати scrape config для:
-  - WebAPI
-  - Docker (через node-exporter або cAdvisor)
-- Створити правила алертингу
-
-### Grafana:
-- Підключити Prometheus як Data Source
-- Побудувати дашборд з панелями:
-  - CPU usage
-  - RAM usage
-  - Container status
-  - HTTP request rate
-  - MQTT availability
+# Зупинити і видалити всі дані
+docker compose down -v
+```
 
 ---
 
-## 3️⃣ Реалізація алертингу
+## Доступ до сервісів
 
-Необхідно реалізувати механізм сповіщення:
+| Сервіс | URL | Логін / Пароль |
+|--------|-----|----------------|
+| Дашборд моніторингу | http://localhost:3000 | — |
+| Web 2 | http://localhost:3001 | — |
+| Prometheus | http://localhost:9090 | — |
+| Grafana | http://localhost:3002 | admin / admin |
 
-При зупинці будь-якого контейнера:
-- Генерується alert
-- Відправляється повідомлення:
-  - Email / Telegram / Slack
-  - або у MQTT topic `alerts/service-status`
+---
 
+## Моніторинг
 
-## 4️⃣ Перевірка відмовостійкості
+### Prometheus
 
-1. Запустити всі сервіси через docker-compose:
-   ```
-   docker compose up -d
-   ```
+Prometheus збирає метрики з nginx-exporter кожні 15 секунд.
 
-2. Перевірити:
-  - Метрики збираються
-  - Дані відображаються в Grafana
-  - MQTT публікує статус
+Scrape targets (`monitoring/prometheus/prometheus.yml`):
+- `nginx-exporter-web:9113` — метрики web сервісу
+- `nginx-exporter-web2:9113` — метрики web2 сервісу
 
-3. Зупинити контейнер:
-   ```
-   docker stop webapi
-   ```
+Перевірити targets: http://localhost:9090/targets
 
-4. Перевірити:
-  - Чи з’явився alert?
-  - Чи зафіксована подія на дашборді?
-  - Чи надійшло повідомлення?
+### Grafana
 
-## ✅ Acceptance criteria
+Grafana підключена до Prometheus автоматично через provisioning.
 
-Робота вважається виконаною, якщо:
+Дашборди:
+- **Service Status** — статус nginx_up (1 = online, 0 = offline)
+- **Active Connections** — активні з'єднання по обох сервісах
+- **Total Requests** — кількість запитів за хвилину
 
-- Усі сервіси розгорнуті через docker-compose
-- Моніторинг збирає метрики
-- Побудовано мінімум 1 повноцінний дашборд
-- Налаштовано хоча б 1 alert
-- При зупинці контейнера генерується повідомлення
-- README містить:
-  - Інструкцію запуску
-  - Опис архітектури
-  - Скріншоти
-  - Опис реалізованого алертингу
-- Опис архітектури
-- Скріншоти дашборду
+### Алертинг
 
-## 📎 Очікуваний результат
+Правило алерту (`monitoring/prometheus/alerts.yml`):
 
-Здобувач повинен продемонструвати:
-- Розуміння різниці між Monitoring та Observability
-- Вміння працювати з контейнерами
-- Вміння налаштовувати метрики та алертинг
-- Вміння будувати інформативні дашборди
+```yaml
+alert: ServiceDown
+expr: nginx_up == 0
+for: 15s
+severity: critical
+```
 
-Перевірити:
-- Чи з'явився alert?
-- Чи зафіксована подія на дашборді?
-- Чи надійшло повідомлення?
+При зупинці будь-якого сервісу:
+1. Prometheus фіксує `nginx_up = 0`
+2. Через 15 секунд alert переходить у стан `FIRING`
+3. Дашборд на http://localhost:3000 показує червону картку сервісу
 
+---
 
-## Самостійна робота
+## MQTT
 
-1. Додати логування (наприклад Loki + Grafana).
-2. Реалізувати Healthcheck у docker-compose.
-3. Побудувати окремий дашборд:
-- SLA сервісу
-- Availability (%)
-- Error rate
-4. Реалізувати централізований збір логів.
-5. Налаштувати restart policy.
-6. Реалізувати моніторинг MQTT topic.
+```bash
+# Підписатись на всі топіки
+docker exec -it mqtt mosquitto_sub -t "service/#" -v
 
+# Опублікувати статус
+docker exec -it mqtt mosquitto_pub -t "service/web/status" -m "online"
+docker exec -it mqtt mosquitto_pub -t "service/web2/status" -m "online"
+docker exec -it mqtt mosquitto_pub -t "alerts/service-status" -m "web2 is DOWN"
+```
 
-## Useful links
+| Топік | Призначення |
+|-------|------------|
+| `service/web/status` | Статус головного веб-сервісу |
+| `service/web2/status` | Статус дзеркального веб-сервісу |
+| `alerts/service-status` | Алерти про падіння сервісів |
 
-[Comparing Grafana Loki and Elastic stack](https://medium.com/@artemgontar16/the-grafana-loki-and-elastic-stack-are-both-powerful-tools-used-for-log-management-and-analysis-2a017b4212aa)
-[Grafana Loki vs. ELK Stack: The Modern Logging Showdown](https://medium.com/@mdportnov/grafana-loki-vs-elk-stack-the-modern-logging-showdown-a85a4c3e0f34)
-[Спостережуваність vs Моніторинг: що насправді важливо](https://careers.epam.ua/blog/observability-vs-monitoring-what-really-matters-for-system-reliability)
-[Prometheus vs Grafana: Top Differences](https://www.geeksforgeeks.org/devops/prometheus-vs-grafana/)
-[Observability and Monitoring in DevOps: A Comprehensive Guide](https://medium.com/@shuubham.pawar.368/observability-and-monitoring-in-devops-a-comprehensive-guide-d8ca302a918b)
-[Site Reliability Engineering (SRE) explained](https://blog.invgate.com/site-reliability-engineering)
+---
+
+## Перевірка відмовостійкості
+
+```bash
+# 1. Запустити всі сервіси
+docker compose up -d
+
+# 2. Зупинити контейнер
+docker stop web2
+
+# 3. Перевірити alert в Prometheus
+# http://localhost:9090/alerts → ServiceDown → FIRING
+
+# 4. Перевірити дашборд
+# http://localhost:3000 → Web 2 картка червона
+
+# 5. Відновити контейнер
+docker start web2
+```
+
+---
+
+## Висновок
+
+У результаті виконання лабораторної роботи розгорнуто повноцінну
+інфраструктуру моніторингу та спостережуваності на основі
+Prometheus + Grafana. Реалізовано збір метрик, алертинг при зупинці
+сервісів та візуалізацію стану системи в реальному часі.

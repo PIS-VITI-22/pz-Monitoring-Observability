@@ -1,0 +1,95 @@
+networks:
+  monitoring-net:
+    driver: bridge
+
+services:
+
+  web:
+    build: ./services/web
+    container_name: web
+    ports:
+      - "3000:80"
+    networks:
+      - monitoring-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  web2:
+    build: ./services/web2
+    container_name: web2
+    ports:
+      - "3001:80"
+    networks:
+      - monitoring-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  mqtt:
+    image: eclipse-mosquitto:2.0
+    container_name: mqtt
+    ports:
+      - "1884:1883"
+    volumes:
+      - ./services/mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    networks:
+      - monitoring-net
+    restart: unless-stopped
+
+  nginx-exporter-web:
+    image: nginx/nginx-prometheus-exporter:latest
+    container_name: nginx-exporter-web
+    command: --nginx.scrape-uri=http://web/stub_status
+    networks:
+      - monitoring-net
+    depends_on:
+      - web
+    restart: unless-stopped
+
+  nginx-exporter-web2:
+    image: nginx/nginx-prometheus-exporter:latest
+    container_name: nginx-exporter-web2
+    command: --nginx.scrape-uri=http://web2/stub_status
+    networks:
+      - monitoring-net
+    depends_on:
+      - web2
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml
+    networks:
+      - monitoring-net
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3002:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+    networks:
+      - monitoring-net
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  grafana-data:
