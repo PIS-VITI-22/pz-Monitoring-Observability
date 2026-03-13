@@ -1,0 +1,12 @@
+{
+  "name": "webapi",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "express": "^4.18.2",
+    "morgan": "^1.10.0",
+    "mqtt": "^5.3.4",
+    "prom-client": "^15.1.2"
+  }
+}
