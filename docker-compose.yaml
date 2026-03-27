@@ -1,0 +1,165 @@
+# Docker Compose configuration for Monitoring & Observability project
+version: '3.8'
+
+# Define custom network for all services
+networks:
+  monitoring-network:
+    driver: bridge
+
+# Define volumes for persistent data
+volumes:
+  prometheus-data:
+  grafana-data:
+  mqtt-data:
+
+services:
+  # MQTT Broker (Mosquitto)
+  mqtt:
+    build:
+      context: ./services/mqtt
+      dockerfile: Dockerfile
+    container_name: mqtt-broker
+    ports:
+      - "1883:1883"  # MQTT port
+    volumes:
+      - mqtt-data:/mosquitto/data
+      - ./services/mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    networks:
+      - monitoring-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mosquitto_sub", "-t", "$$SYS/#", "-C", "1", "-i", "healthcheck", "-W", "3"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # WebAPI Service
+  webapi:
+    build:
+      context: ./services/webapi
+      dockerfile: Dockerfile
+    container_name: webapi-service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - MQTT_BROKER=mqtt://mqtt:1883
+    networks:
+      - monitoring-network
+    depends_on:
+      - mqtt
+    restart: unless-stopped
+
+  # Web Frontend Service
+  web:
+    build:
+      context: ./services/web
+      dockerfile: Dockerfile
+    container_name: web-service
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - WEBAPI_URL=http://webapi:3001
+      - MQTT_BROKER=mqtt://mqtt:1883
+    networks:
+      - monitoring-network
+    depends_on:
+      - webapi
+      - mqtt
+    restart: unless-stopped
+
+  # Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./monitoring/prometheus/alert.rules.yml:/etc/prometheus/alert.rules.yml
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    networks:
+      - monitoring-network
+    restart: unless-stopped
+
+  # Alertmanager
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: alertmanager
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
+    networks:
+      - monitoring-network
+    depends_on:
+      - mqtt-bridge
+    restart: unless-stopped
+
+  # MQTT Bridge (forwards alerts from Alertmanager to MQTT)
+  mqtt-bridge:
+    build:
+      context: ./services/mqtt-bridge
+      dockerfile: Dockerfile
+    container_name: mqtt-bridge
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - MQTT_BROKER=mqtt://mqtt:1883
+    networks:
+      - monitoring-network
+    depends_on:
+      - mqtt
+    restart: unless-stopped
+
+  # Grafana
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3030:3000"  # Mapped to 3030 to avoid conflict with web service
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_ROOT_URL=http://localhost:3030
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources
+      - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+    networks:
+      - monitoring-network
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  # cAdvisor (Container metrics)
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: cadvisor
+    ports:
+      - "8081:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    privileged: true
+    devices:
+      - /dev/kmsg
+    networks:
+      - monitoring-network
+    restart: unless-stopped
