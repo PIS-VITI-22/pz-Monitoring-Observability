@@ -1,0 +1,7 @@
+NAME              IMAGE                                         COMMAND                  SERVICE           CREATED          STATUS                    PORTS
+alert-watcher     pz-monitoring-observability-alert-watcher     "docker-entrypoint.s…"   alert-watcher     49 minutes ago   Up 49 minutes             
+docker-exporter   pz-monitoring-observability-docker-exporter   "docker-entrypoint.s…"   docker-exporter   36 minutes ago   Up 36 minutes             0.0.0.0:9100->9100/tcp, [::]:9100->9100/tcp
+grafana           grafana/grafana:latest                        "/run.sh"                grafana           49 minutes ago   Up 49 minutes             0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+prometheus        prom/prometheus:latest                        "/bin/prometheus --c…"   prometheus        49 minutes ago   Up 27 minutes             0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+web               pz-monitoring-observability-web               "/docker-entrypoint.…"   web               49 minutes ago   Up 49 minutes             0.0.0.0:8081->80/tcp, [::]:8081->80/tcp
+webapi            pz-monitoring-observability-webapi            "docker-entrypoint.s…"   webapi            49 minutes ago   Up 19 minutes (healthy)   0.0.0.0:5000->5000/tcp, [::]:5000->5000/tcp

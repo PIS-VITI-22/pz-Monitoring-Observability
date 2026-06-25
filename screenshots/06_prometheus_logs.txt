@@ -1,0 +1,50 @@
+prometheus  | time=2026-06-25T07:36:24.623Z level=INFO source=head.go:825 msg="WAL segment loaded" component=tsdb segment=1 maxSegment=3 duration=1.478711ms
+prometheus  | time=2026-06-25T07:36:24.627Z level=INFO source=head.go:825 msg="WAL segment loaded" component=tsdb segment=2 maxSegment=3 duration=3.979697ms
+prometheus  | time=2026-06-25T07:36:24.627Z level=INFO source=head.go:825 msg="WAL segment loaded" component=tsdb segment=3 maxSegment=3 duration=49.626µs
+prometheus  | time=2026-06-25T07:36:24.627Z level=INFO source=head.go:862 msg="WAL replay completed" component=tsdb checkpoint_replay_duration=25.516µs wal_replay_duration=25.674209ms wbl_replay_duration=88ns chunk_snapshot_load_duration=0s mmap_chunk_replay_duration=221.754µs total_replay_duration=25.989891ms
+prometheus  | time=2026-06-25T07:36:24.629Z level=INFO source=main.go:1309 msg="filesystem information" fs_type=EXT4_SUPER_MAGIC
+prometheus  | time=2026-06-25T07:36:24.629Z level=INFO source=main.go:1312 msg="TSDB started"
+prometheus  | time=2026-06-25T07:36:24.629Z level=INFO source=main.go:1497 msg="Loading configuration file" filename=/etc/prometheus/prometheus.yml
+prometheus  | time=2026-06-25T07:36:24.629Z level=INFO source=main.go:1537 msg="Completed loading of configuration file" db_storage=1.191µs remote_storage=1.046µs web_handler=282ns query_engine=799ns scrape=124.068µs scrape_sd=28.783µs notify=821ns notify_sd=480ns rules=390.647µs tracing=6.153µs filename=/etc/prometheus/prometheus.yml totalDuration=759.638µs
+prometheus  | time=2026-06-25T07:36:24.630Z level=INFO source=main.go:1273 msg="Server is ready to receive web requests."
+prometheus  | time=2026-06-25T07:36:24.630Z level=INFO source=manager.go:176 msg="Starting rule manager..." component="rule manager"
+prometheus  | time=2026-06-25T07:44:53.138Z level=WARN source=main.go:1075 msg="Received an OS signal, exiting gracefully..." signal=terminated
+prometheus  | time=2026-06-25T07:44:53.139Z level=INFO source=main.go:1100 msg="Stopping scrape discovery manager..."
+prometheus  | time=2026-06-25T07:44:53.139Z level=INFO source=main.go:1114 msg="Stopping notify discovery manager..."
+prometheus  | time=2026-06-25T07:44:53.139Z level=INFO source=manager.go:190 msg="Stopping rule manager..." component="rule manager"
+prometheus  | time=2026-06-25T07:44:53.139Z level=INFO source=manager.go:206 msg="Rule manager stopped" component="rule manager"
+prometheus  | time=2026-06-25T07:44:53.139Z level=INFO source=main.go:1151 msg="Stopping scrape manager..."
+prometheus  | time=2026-06-25T07:44:53.139Z level=INFO source=main.go:1096 msg="Scrape discovery manager stopped"
+prometheus  | time=2026-06-25T07:44:53.139Z level=INFO source=main.go:1110 msg="Notify discovery manager stopped"
+prometheus  | time=2026-06-25T07:44:53.147Z level=INFO source=main.go:1143 msg="Scrape manager stopped"
+prometheus  | time=2026-06-25T07:44:53.149Z level=INFO source=manager.go:540 msg="Stopping notification manager..." component=notifier
+prometheus  | time=2026-06-25T07:44:53.149Z level=INFO source=manager.go:282 msg="Draining any remaining notifications..." component=notifier
+prometheus  | time=2026-06-25T07:44:53.149Z level=INFO source=manager.go:288 msg="Remaining notifications drained" component=notifier
+prometheus  | time=2026-06-25T07:44:53.149Z level=INFO source=manager.go:218 msg="Notification manager stopped" component=notifier
+prometheus  | time=2026-06-25T07:44:53.149Z level=INFO source=main.go:1421 msg="Notifier manager stopped"
+prometheus  | time=2026-06-25T07:44:53.149Z level=INFO source=main.go:1435 msg="See you next time!"
+prometheus  | time=2026-06-25T07:44:53.750Z level=INFO source=main.go:1544 msg="updated GOGC" old=100 new=75
+prometheus  | time=2026-06-25T07:44:53.750Z level=INFO source=main.go:676 msg="Leaving GOMAXPROCS=1: CPU quota undefined" component=automaxprocs
+prometheus  | time=2026-06-25T07:44:53.750Z level=INFO source=memlimit.go:198 msg="GOMEMLIMIT is updated" component=automemlimit package=github.com/KimMachineGun/automemlimit/memlimit GOMEMLIMIT=7495405977 previous=9223372036854775807
+prometheus  | time=2026-06-25T07:44:53.750Z level=INFO source=main.go:718 msg="No time or size retention was set so using the default time retention" duration=15d
+prometheus  | time=2026-06-25T07:44:53.750Z level=INFO source=main.go:769 msg="Starting Prometheus Server" mode=server version="(version=3.5.4, branch=HEAD, revision=9e1e3b5104fff654a84131b9854be18862569bb7)"
+prometheus  | time=2026-06-25T07:44:53.751Z level=INFO source=main.go:774 msg="operational information" build_context="(go=go1.25.11, platform=linux/amd64, user=root@dc5fbd8f9a0f, date=20260617-14:17:38, tags=netgo,builtinassets)" host_details="(Linux 6.8.0-84-generic #84-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  5 22:36:38 UTC 2025 x86_64 e838be2e6c9c (none))" fd_limits="(soft=524287, hard=524288)" vm_limits="(soft=unlimited, hard=unlimited)"
+prometheus  | time=2026-06-25T07:44:53.752Z level=INFO source=web.go:656 msg="Start listening for connections" component=web address=0.0.0.0:9090
+prometheus  | time=2026-06-25T07:44:53.752Z level=INFO source=main.go:1288 msg="Starting TSDB ..."
+prometheus  | time=2026-06-25T07:44:53.762Z level=INFO source=tls_config.go:347 msg="Listening on" component=web address=[::]:9090
+prometheus  | time=2026-06-25T07:44:53.762Z level=INFO source=tls_config.go:350 msg="TLS is disabled." component=web http2=false address=[::]:9090
+prometheus  | time=2026-06-25T07:44:53.762Z level=INFO source=head.go:657 msg="Replaying on-disk memory mappable chunks if any" component=tsdb
+prometheus  | time=2026-06-25T07:44:53.763Z level=INFO source=head.go:744 msg="On-disk memory mappable chunks replay completed" component=tsdb duration=165.899µs
+prometheus  | time=2026-06-25T07:44:53.763Z level=INFO source=head.go:752 msg="Replaying WAL, this may take a while" component=tsdb
+prometheus  | time=2026-06-25T07:44:53.782Z level=INFO source=head.go:825 msg="WAL segment loaded" component=tsdb segment=0 maxSegment=4 duration=19.035935ms
+prometheus  | time=2026-06-25T07:44:53.784Z level=INFO source=head.go:825 msg="WAL segment loaded" component=tsdb segment=1 maxSegment=4 duration=2.058332ms
+prometheus  | time=2026-06-25T07:44:53.786Z level=INFO source=head.go:825 msg="WAL segment loaded" component=tsdb segment=2 maxSegment=4 duration=1.748711ms
+prometheus  | time=2026-06-25T07:44:53.797Z level=INFO source=head.go:825 msg="WAL segment loaded" component=tsdb segment=3 maxSegment=4 duration=11.222881ms
+prometheus  | time=2026-06-25T07:44:53.797Z level=INFO source=head.go:825 msg="WAL segment loaded" component=tsdb segment=4 maxSegment=4 duration=125.172µs
+prometheus  | time=2026-06-25T07:44:53.797Z level=INFO source=head.go:862 msg="WAL replay completed" component=tsdb checkpoint_replay_duration=26.791µs wal_replay_duration=34.634729ms wbl_replay_duration=131ns chunk_snapshot_load_duration=0s mmap_chunk_replay_duration=165.899µs total_replay_duration=34.891784ms
+prometheus  | time=2026-06-25T07:44:53.808Z level=INFO source=main.go:1309 msg="filesystem information" fs_type=EXT4_SUPER_MAGIC
+prometheus  | time=2026-06-25T07:44:53.808Z level=INFO source=main.go:1312 msg="TSDB started"
+prometheus  | time=2026-06-25T07:44:53.808Z level=INFO source=main.go:1497 msg="Loading configuration file" filename=/etc/prometheus/prometheus.yml
+prometheus  | time=2026-06-25T07:44:53.810Z level=INFO source=main.go:1537 msg="Completed loading of configuration file" db_storage=1.225µs remote_storage=1.153µs web_handler=465ns query_engine=1.541µs scrape=288.897µs scrape_sd=55.558µs notify=1.256µs notify_sd=822ns rules=683.134µs tracing=13.355µs filename=/etc/prometheus/prometheus.yml totalDuration=1.861538ms
+prometheus  | time=2026-06-25T07:44:53.810Z level=INFO source=main.go:1273 msg="Server is ready to receive web requests."
+prometheus  | time=2026-06-25T07:44:53.810Z level=INFO source=manager.go:176 msg="Starting rule manager..." component="rule manager"

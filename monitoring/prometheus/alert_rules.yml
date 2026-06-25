@@ -1,0 +1,29 @@
+groups:
+  - name: service-alerts
+    rules:
+      - alert: WebAPIDown
+        expr: up{job="webapi"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "WebAPI service is down"
+          description: "Prometheus cannot scrape WebAPI metrics."
+
+      - alert: DockerExporterDown
+        expr: up{job="docker-exporter"} == 0
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Docker exporter is down"
+          description: "Prometheus cannot scrape Docker exporter metrics."
+
+      - alert: WebAPIContainerStopped
+        expr: docker_container_running{container_name="webapi"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "WebAPI container stopped"
+          description: "The webapi container is not running."
