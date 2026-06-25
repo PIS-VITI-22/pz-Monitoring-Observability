@@ -1,0 +1,27 @@
+# HELP docker_container_running Container running status: 1 running, 0 not running
+# TYPE docker_container_running gauge
+docker_container_running{container_name="web"} 1
+docker_container_running{container_name="mqtt-broker"} 1
+docker_container_running{container_name="webapi"} 1
+docker_container_running{container_name="prometheus"} 1
+docker_container_running{container_name="grafana"} 1
+docker_container_running{container_name="docker-exporter"} 1
+docker_container_running{container_name="alert-watcher"} 1
+# HELP docker_container_memory_usage_bytes Container memory usage in bytes
+# TYPE docker_container_memory_usage_bytes gauge
+docker_container_memory_usage_bytes{container_name="alert-watcher"} 39608320
+docker_container_memory_usage_bytes{container_name="web"} 2756608
+docker_container_memory_usage_bytes{container_name="mqtt-broker"} 3342336
+docker_container_memory_usage_bytes{container_name="webapi"} 38948864
+docker_container_memory_usage_bytes{container_name="prometheus"} 34734080
+docker_container_memory_usage_bytes{container_name="grafana"} 169943040
+docker_container_memory_usage_bytes{container_name="docker-exporter"} 32731136
+# HELP docker_container_cpu_percent Container CPU usage percent
+# TYPE docker_container_cpu_percent gauge
+docker_container_cpu_percent{container_name="alert-watcher"} 0
+docker_container_cpu_percent{container_name="web"} 0
+docker_container_cpu_percent{container_name="mqtt-broker"} 0.06255813953488372
+docker_container_cpu_percent{container_name="webapi"} 0.8982142857142857
+docker_container_cpu_percent{container_name="prometheus"} 0.8789873417721519
+docker_container_cpu_percent{container_name="grafana"} 1.1965432098765432
+docker_container_cpu_percent{container_name="docker-exporter"} 0

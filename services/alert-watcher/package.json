@@ -1,0 +1,12 @@
+{
+  "name": "alert-watcher",
+  "version": "1.0.0",
+  "main": "watcher.js",
+  "scripts": {
+    "start": "node watcher.js"
+  },
+  "dependencies": {
+    "dockerode": "^4.0.2",
+    "mqtt": "^5.10.3"
+  }
+}

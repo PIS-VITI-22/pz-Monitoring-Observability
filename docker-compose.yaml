@@ -1,0 +1,73 @@
+services:
+  webapi:
+    build: ./services/webapi
+    container_name: webapi
+    ports:
+      - "5000:5000"
+    environment:
+      - MQTT_HOST=172.20.10.3
+      - MQTT_PORT=1883
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build: ./services/web
+    container_name: web
+    ports:
+      - "8081:80"
+    depends_on:
+      - webapi
+    restart: unless-stopped
+
+  docker-exporter:
+    build: ./services/docker-exporter
+    container_name: docker-exporter
+    ports:
+      - "9100:9100"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./monitoring/prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    depends_on:
+      - webapi
+      - docker-exporter
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  alert-watcher:
+    build: ./services/alert-watcher
+    container_name: alert-watcher
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - MQTT_HOST=172.20.10.3
+      - MQTT_PORT=1883
+    restart: unless-stopped

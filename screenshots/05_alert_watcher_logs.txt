@@ -1,0 +1,13 @@
+alert-watcher  | 
+alert-watcher  | > alert-watcher@1.0.0 start
+alert-watcher  | > node watcher.js
+alert-watcher  | 
+alert-watcher  | Alert watcher connected to MQTT
+alert-watcher  | ALERT: container prometheus changed status from created to running
+alert-watcher  | ALERT: container grafana changed status from created to running
+alert-watcher  | ALERT: container webapi changed status from running to exited
+alert-watcher  | ALERT: container webapi changed status from exited to running
+alert-watcher  | ALERT: container prometheus changed status from running to exited
+alert-watcher  | ALERT: container prometheus changed status from exited to running
+alert-watcher  | ALERT: container webapi changed status from running to exited
+alert-watcher  | ALERT: container webapi changed status from exited to running
